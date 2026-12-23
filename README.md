@@ -74,6 +74,12 @@ the running node. `--port` is its management port, not the OpenAI port. Explicit
 `--config` checks that the API is using the intended payment directory. Even
 `get-balance` can provision a wallet, so read the state checks below first.
 
+`spendable_msat` is Lexe's `lightning_sendable_balance`: a conservative estimate
+of what can be sent to most recipients after the channel reserve, pending HTLCs
+and fees. It is not the wallet's total balance. At small amounts it can read 0
+while the wallet holds funds and a payment still succeeds, so 0 does not prove
+that the wallet cannot pay.
+
 The host supplies `MESH_LLM_PLUGIN_NAME`, `MESH_LLM_PLUGIN_ENDPOINT` and transport.
 The plugin advertises `wallet.v1`, not MCP payment tools. Installation/startup
 does not provision a wallet: the first host `wallet_open` request does.
