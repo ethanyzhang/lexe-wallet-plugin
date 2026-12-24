@@ -15,7 +15,8 @@ fs2 = "0.4"
 lexe = { version = "=0.1.24", features = ["unstable"] }
 lexe-api-core = { version = "=0.1.24" }
 mesh-llm-plugin = { git = "https://github.com/Mesh-LLM/mesh-llm.git", rev = "8d03dea45" }
-mesh-llm-wallet = { git = "https://github.com/Mesh-LLM/ln-payments-plugin.git", rev = "933b029a12e94d8e871b147520afa8513a84383a", features = ["plugin-server"] }
+# The fork carries `Balance::max_sendable_msat` until upstream has it.
+mesh-llm-wallet = { git = "https://github.com/ethanyzhang/ln-payments-plugin.git", rev = "9015bff6289d37feacdc01c0ff260dee40edcba1", features = ["plugin-server"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
 tracing = "0.1"

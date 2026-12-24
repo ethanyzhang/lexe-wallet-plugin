@@ -13,7 +13,7 @@ use lexe::bitcoin;
 use lexe::config::WalletEnvConfig;
 use lexe::types::auth::{CredentialsRef, RootSeed};
 use lexe::types::bitcoin::Amount;
-use lexe::types::command::{CreateInvoiceRequest, PayOnchainRequest};
+use lexe::types::command::{CreateInvoiceRequest, NodeInfo, PayOnchainRequest};
 use lexe::types::payment::{
     ClientPaymentId, Payment, PaymentDirection, PaymentFilter, PaymentHash, PaymentKind,
 };
@@ -177,6 +177,15 @@ fn load_wallet(seed: &RootSeed, directory: &Path) -> Result<LexeWallet> {
     .map_err(|_| anyhow::anyhow!("could not load Lexe wallet"))
 }
 
+/// Lexe's estimate of what can be sent to most recipients, and its hard upper
+/// bound, which a payment reaches only for some.
+fn balance_of(info: &NodeInfo) -> Balance {
+    Balance {
+        spendable_msat: info.lightning_sendable_balance.msat(),
+        max_sendable_msat: Some(info.lightning_max_sendable_balance.msat()),
+    }
+}
+
 #[async_trait]
 impl WalletProvider for LexeProvider {
     async fn balance(&self) -> Result<Balance> {
@@ -185,9 +194,7 @@ impl WalletProvider for LexeProvider {
             .node_info()
             .await
             .map_err(|_| anyhow::anyhow!("Lexe balance query failed"))?;
-        Ok(Balance {
-            spendable_msat: info.lightning_sendable_balance.msat(),
-        })
+        Ok(balance_of(&info))
     }
 
     async fn transactions(&self, limit: usize) -> Result<Vec<Transaction>> {
@@ -487,6 +494,25 @@ fn is_claiming_status(status_msg: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_small_wallet_reports_its_upper_bound_beside_an_empty_estimate() {
+        let info = serde_json::from_value(serde_json::json!({
+            "version": "0.9.0",
+            "measurement": "11".repeat(32),
+            "user_pk": "22".repeat(32),
+            "node_pk": "0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",
+            "balance": "3", "lightning_balance": "3",
+            "lightning_sendable_balance": "0",
+            "lightning_max_sendable_balance": "2",
+            "onchain_balance": "0", "onchain_trusted_balance": "0",
+            "num_channels": 1, "num_usable_channels": 1,
+        }))
+        .unwrap();
+        let balance = super::balance_of(&info);
+        assert_eq!(balance.spendable_msat, 0);
+        assert_eq!(balance.max_sendable_msat, Some(2000));
+    }
+
     #[test]
     fn on_chain_requests_are_checked_before_lexe_is_asked() {
         let id = "ab".repeat(32);

@@ -80,6 +80,11 @@ and fees. It is not the wallet's total balance. At small amounts it can read 0
 while the wallet holds funds and a payment still succeeds, so 0 does not prove
 that the wallet cannot pay.
 
+`max_sendable_msat`, in the `wallet.v1` balance, is Lexe's
+`lightning_max_sendable_balance`: a hard upper bound on one payment, at least
+`spendable_msat`, which generally only a payment to a Lexe user reaches.
+The `get-balance` command above does not show it.
+
 The host supplies `MESH_LLM_PLUGIN_NAME`, `MESH_LLM_PLUGIN_ENDPOINT` and transport.
 The plugin advertises `wallet.v1`, not MCP payment tools. Installation/startup
 does not provision a wallet: the first host `wallet_open` request does.
