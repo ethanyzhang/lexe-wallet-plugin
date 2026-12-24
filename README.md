@@ -81,8 +81,10 @@ while the wallet holds funds and a payment still succeeds, so 0 does not prove
 that the wallet cannot pay.
 
 `max_sendable_msat`, in the `wallet.v1` balance, is Lexe's
-`lightning_max_sendable_balance`: a hard upper bound on one payment, at least
-`spendable_msat`, which generally only a payment to a Lexe user reaches.
+`lightning_max_sendable_balance`: a hard upper bound on one Lightning payment,
+at least `spendable_msat`, which generally only a payment to a Lexe user
+reaches; it does not promise that a given payment will. Neither field counts
+on-chain funds.
 The `get-balance` command above does not show it.
 
 The host supplies `MESH_LLM_PLUGIN_NAME`, `MESH_LLM_PLUGIN_ENDPOINT` and transport.
